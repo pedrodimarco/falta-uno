@@ -422,3 +422,20 @@
     transition: none;
   }
 }
+
+.auth-shell .auth-secondary,
+.auth-shell .auth-method-switch {
+  min-height: var(--control-height);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--button-radius);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.auth-shell .auth-method-switch {
+  margin-top: var(--space-5);
+}

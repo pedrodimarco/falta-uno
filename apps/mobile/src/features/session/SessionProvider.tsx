@@ -4,7 +4,11 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
-import type { SessionPerson } from "@falta-uno/contracts";
+import type {
+  PasswordLoginInput,
+  PasswordRegisterInput,
+  SessionPerson,
+} from "@falta-uno/contracts";
 import { SessionContext } from "./SessionContext";
 import * as api from "./api";
 import { credentials } from "../../shared/storage/credentials";
@@ -15,15 +19,13 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [person, setPerson] = useState<SessionPerson | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [passwordLoginEnabled, setPasswordLoginEnabled] = useState(false);
   const refresh = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      if (!(await credentials.get("session"))) {
-        setPerson(null);
-        return;
-      }
       const session = await api.getSession();
+      setPasswordLoginEnabled(session.passwordLoginEnabled ?? false);
       if (!session.person) await credentials.remove("session");
       setPerson(session.person);
     } catch (error) {
@@ -44,6 +46,17 @@ export function SessionProvider({ children }: PropsWithChildren) {
     setPerson(result.person);
     setError("");
   }
+  async function authenticateWithPassword(
+    input: PasswordLoginInput | PasswordRegisterInput,
+  ) {
+    const result = await ("name" in input
+      ? api.passwordRegister(input)
+      : api.passwordLogin(input));
+    await credentials.set("session", result.token);
+    await credentials.remove("flow");
+    setPerson(result.person);
+    setError("");
+  }
   async function signOut() {
     // Si la revocación falla, se conserva la sesión para permitir reintentar.
     await api.logout();
@@ -53,7 +66,16 @@ export function SessionProvider({ children }: PropsWithChildren) {
   }
   return (
     <SessionContext.Provider
-      value={{ person, loading, error, refresh, completeLogin, signOut }}
+      value={{
+        person,
+        loading,
+        error,
+        refresh,
+        completeLogin,
+        signOut,
+        passwordLoginEnabled,
+        authenticateWithPassword,
+      }}
     >
       {children}
     </SessionContext.Provider>

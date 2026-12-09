@@ -4,6 +4,8 @@ import { DomainError, type DomainErrorCode } from "../errors/DomainError.ts";
 import { HttpError } from "../errors/HttpError.ts";
 
 const domainStatus: Record<DomainErrorCode, number> = {
+  INVALID_CREDENTIALS: 401,
+  EMAIL_IN_USE: 409,
   NOT_FOUND: 404,
   PAST_DATE: 422,
   CLOSED: 409,

@@ -28,7 +28,7 @@ test("migrar el esquema anterior conserva identidades, partidos y participantes 
     assert.equal(
       db.prepare("SELECT count(*) AS count FROM schema_migrations").get()!
         .count,
-      1,
+      2,
     );
   } finally {
     db.close();
@@ -58,6 +58,48 @@ test("una migración fallida revierte el cambio de columnas y permite reintentar
         .prepare("PRAGMA table_info(matches)")
         .all()
         .some((row) => row.name === "version"),
+    );
+  } finally {
+    db.close();
+  }
+});
+
+test("migrar desde versión 1 agrega contraseñas sin asignarlas a cuentas existentes", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    initializeSchema(db);
+    db.exec(`ALTER TABLE matches ADD COLUMN version INTEGER NOT NULL DEFAULT 1;
+   CREATE TABLE guest_players (person_id TEXT PRIMARY KEY REFERENCES people(id),match_id TEXT NOT NULL REFERENCES matches(id));
+   CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY,applied_at INTEGER NOT NULL);
+   INSERT INTO schema_migrations VALUES (1,0);
+   INSERT INTO people VALUES ('existing','Cuenta anterior');
+   INSERT INTO email_accounts VALUES ('existing@example.test','existing');
+   INSERT INTO sessions VALUES ('hash','existing',9999999999999);`);
+    applyMigrations(db);
+    applyMigrations(db);
+    assert.equal(
+      db.prepare("SELECT count(*) AS count FROM schema_migrations").get()!
+        .count,
+      2,
+    );
+    assert.equal(
+      db.prepare("SELECT count(*) AS count FROM password_credentials").get()!
+        .count,
+      0,
+    );
+    assert.equal(
+      db
+        .prepare(
+          "SELECT person_id FROM email_accounts WHERE email='existing@example.test'",
+        )
+        .get()!.person_id,
+      "existing",
+    );
+    assert.equal(
+      db
+        .prepare("SELECT token_hash FROM sessions WHERE person_id='existing'")
+        .get()!.token_hash,
+      "hash",
     );
   } finally {
     db.close();

@@ -47,7 +47,12 @@ export function createHttpClient({
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
-        if (response.status === 401 && token) await onUnauthorized(token);
+        if (
+          response.status === 401 &&
+          token &&
+          payload?.code !== "INVALID_CREDENTIALS"
+        )
+          await onUnauthorized(token);
         throw new ApiError(
           payload?.error || "No pudimos completar la operación.",
           response.status,

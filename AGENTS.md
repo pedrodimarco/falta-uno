@@ -47,7 +47,8 @@ El [README raíz](README.md) documenta ejecución y alcance; [el plan de product
 
 ## Identidad, privacidad y estado de los clientes
 
-- El acceso actual es por enlace de correo de un solo uso, ligado a la solicitud original. Nombre y correo por sí solos no autentican. Conservá expiración, límites de solicitudes, hashes de tokens y revocación de sesiones.
+- El acceso por enlace de correo de un solo uso sigue ligado a la solicitud original. Para pruebas locales también hay registro/ingreso por email y contraseña sin verificación, condicionado por `LOCAL_PASSWORD_AUTH` y deshabilitado fuera de desarrollo. Nombre y correo por sí solos no autentican. Conservá expiración, límites de solicitudes, hashes de tokens y revocación de sesiones.
+- Las contraseñas locales se almacenan con hash y salt, nunca en texto plano. Calculá y verificá hashes fuera de las transacciones síncronas; conservá límites de intentos y no permitas reclamar cuentas existentes desde el registro.
 - Web usa cookies HttpOnly; móvil usa Bearer y SecureStore. Ambos recuperan la misma cuenta mediante `SessionService`. Una cabecera Authorization inválida no debe caer a una cookie como alternativa.
 - Las vistas públicas no exponen correos, tokens ni IDs de ofertas ajenas. No registres secretos ni enlaces de acceso en logs, commits o informes. Las variables `EXPO_PUBLIC_*` se incluyen en el bundle: nunca contienen secretos.
 - Los datos de un partido pertenecen al partido **y** a la identidad que los consultó. Al ingresar, salir o cambiar de cuenta, ocultá el estado anterior y recargá el correspondiente. Descartá respuestas tardías de consultas y acciones, incluidos errores y cambios de `pending`.

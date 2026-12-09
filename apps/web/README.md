@@ -65,9 +65,9 @@ src/
 
 `/` muestra la landing promocional basada en `landing.html` de OpenDesign, incluso con sesión iniciada. Comunica «En desarrollo» y «Próximamente»; los botones llevan a información dentro de la propia página. La landing no enlaza a Login ni a las funcionalidades. Presenta como propuesta en desarrollo la opción de organizar partidos públicos (visibles en un listado, con inscripción directa si hay cupo) o privados (por invitación y fuera del listado). El catálogo, la elección de visibilidad y las reglas de acceso privado todavía no están implementados; la aplicación actual sigue usando invitaciones.
 
-El acceso de prueba se abre manualmente en `/ingresar`. Conserva la solicitud y verificación por correo y muestra un aviso de acceso destinado a pruebas. No presenta navegación a partidos antes del acceso. Con sesión iniciada, Login redirige a `/partidos` o al destino permitido indicado en `volver` (por ejemplo `/ingresar?volver=%2Fpartidos%2Fnuevo`). Los enlaces de correo que vuelven a `/` se interpretan como acceso a la agenda; se mantienen los destinos específicos de creación y detalle. Cerrar sesión vuelve a la landing.
+El acceso de prueba se abre manualmente en `/ingresar`. Ofrece email y contraseña si la API lo habilita, conserva el enlace de correo como alternativa y muestra un aviso de acceso destinado a pruebas. No presenta navegación a partidos antes del acceso. Con sesión iniciada, Login redirige a `/partidos` o al destino permitido indicado en `volver` (por ejemplo `/ingresar?volver=%2Fpartidos%2Fnuevo`). Los enlaces de correo que vuelven a `/` se interpretan como acceso a la agenda; se mantienen los destinos específicos de creación y detalle. Cerrar sesión vuelve a la landing.
 
-`RequireSession` espera la recuperación de sesión y solo monta las rutas `/partidos`, `/partidos/nuevo` y `/partidos/:id` cuando la sesión tiene correo verificado. Sin sesión o con una identidad anterior sin correo, vuelve a `/` sin montar ni consultar el partido. Durante esta etapa, también las invitaciones abiertas directamente en la web requieren sesión; el comportamiento de la API sigue sin modificarse.
+`RequireSession` espera la recuperación de sesión y solo monta las rutas `/partidos`, `/partidos/nuevo` y `/partidos/:id` cuando la sesión tiene un correo asociado (por enlace o contraseña local). Sin sesión o con una identidad anterior sin correo, vuelve a `/` sin montar ni consultar el partido. Durante esta etapa, también las invitaciones abiertas directamente en la web requieren sesión; el comportamiento de la API sigue sin modificarse.
 
 La tarjeta de asistencia de la landing es una demostración con estado local: no inscribe a nadie ni persiste datos. El menú móvil y las preguntas frecuentes funcionan con teclado. Los enlaces a secciones usan desplazamiento suave cuando no está activada la preferencia de movimiento reducido.
 
@@ -75,7 +75,7 @@ El pie incluye un formulario de contacto con nombre, email y mensaje, validació
 
 ### Restricción real de pruebas: pendiente en backend
 
-El frontend solo controla la presentación y la navegación. **La API actual todavía no limita el ingreso a una lista de cuentas de prueba.** Una sesión verificada sigue siendo suficiente para acceder a las funcionalidades de la web. Quitar los enlaces y redirigir rutas no impide usar la API directamente.
+El frontend solo controla la presentación y la navegación. **La API actual todavía no limita el ingreso a una lista de cuentas de prueba.** Una sesión con correo asociado sigue siendo suficiente para acceder a las funcionalidades de la web. Quitar los enlaces y redirigir rutas no impide usar la API directamente.
 
 Para cerrar el acceso público falta:
 
@@ -138,3 +138,11 @@ El detalle distingue `confirmed` de `reserved`. La espera pública contiene nomb
 `MatchManagement` compone `MatchEditor` y `AddPlayerForm` desde el detalle. Solo aparece para el organizador; el servidor valida los permisos nuevamente. El editor conserva una instantánea y su versión: el refresco no pisa el borrador y una edición concurrente requiere cargar explícitamente los datos nuevos. La conversión de hora en zona IANA y centésimos vive en `@falta-uno/contracts`, compartida con móvil.
 
 Se agregan cuentas por correo exacto o invitados por nombre con un UUID estable para reintentos. Las bajas requieren confirmación y conservan el orden de espera. Las acciones reutilizan el estado y el aislamiento de sesión de `useMatch`. Las pruebas jsdom también cubren visibilidad del panel, envío de versión y conservación/recarga del borrador. La política completa de plazos y cupos está en el [README raíz](../../README.md#gestión-del-organizador).
+
+## Email y contraseña locales
+
+`LoginForm` elige el acceso según `SessionContext.passwordLoginEnabled`, informado por la API. `PasswordLoginForm` separa ingreso y registro, valida los contratos compartidos, conserva campos ante errores, permite mostrar/ocultar contraseña y bloquea envíos repetidos. Reutiliza los estilos de acceso; `SessionProvider.authenticateWithPassword` actualiza la identidad y `LoginPage` conserva el destino `volver`. La contraseña no se guarda en almacenamiento del cliente y se limpia al completar el acceso o cambiar entre ingreso y registro.
+
+Crear una cuenta de prueba no requiere verificar el correo. Las cuentas anteriores solo por enlace no reciben contraseña al intentar registrarlas de nuevo. La alternativa de enlace mantiene su comportamiento. La suite cubre ambos formularios y el recorrido de registro/ingreso → actualización de sesión → regreso al destino, con HTTP simulado. Uso con varios navegadores y configuración en el [README raíz](../../README.md#acceso-local-con-email-y-contraseña).
+
+Si la API no está disponible al abrir el acceso, el formulario muestra el error y “Reintentar conexión”; no interpreta el fallo como deshabilitación del acceso por contraseña. Al reintentar vuelve a consultar la sesión y sus capacidades. En desarrollo, Vite escucha en 5173 y reenvía `/api` a 3001: ambos procesos deben estar activos (`npm run dev`). Si solo está Vite, las solicitudes de sesión devuelven un error del proxy.

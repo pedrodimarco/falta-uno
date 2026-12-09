@@ -1,3 +1,6 @@
+import { PasswordAuthService } from "./services/PasswordAuthService.ts";
+import { ScryptPasswordHasher } from "./security/ScryptPasswordHasher.ts";
+import { SqlitePasswordRepository } from "./repositories/sqlite/SqlitePasswordRepository.ts";
 import { MatchManagementService } from "./services/MatchManagementService.ts";
 import { SqlitePlayerRepository } from "./repositories/sqlite/SqlitePlayerRepository.ts";
 import { WaitlistService } from "./services/WaitlistService.ts";
@@ -24,6 +27,7 @@ import { CryptoSessionTokens } from "./security/CryptoSessionTokens.ts";
 
 export interface ApplicationOptions extends HttpOptions {
   databasePath: string;
+  localPasswordAuth?: boolean;
   clock?: Clock;
   publicUrl?: string;
   mailDirectory?: string;
@@ -34,6 +38,13 @@ export interface ApplicationOptions extends HttpOptions {
 
 /** Único punto donde se eligen y conectan las implementaciones concretas. */
 export function createApplication(options: ApplicationOptions) {
+  if (
+    options.localPasswordAuth &&
+    (options.secureCookies || process.env.NODE_ENV === "production")
+  )
+    throw new Error(
+      "El acceso local con contraseña no se puede habilitar en producción.",
+    );
   if (
     options.secureCookies &&
     (!options.mailer ||
@@ -113,6 +124,17 @@ export function createApplication(options: ApplicationOptions) {
         {
           matches,
           sessions,
+          passwords: new PasswordAuthService({
+            enabled: options.localPasswordAuth ?? false,
+            sessions: new SqliteSessionRepository(database),
+            passwords: new SqlitePasswordRepository(database),
+            attempts: new SqliteLoginLinkRepository(database),
+            hasher: new ScryptPasswordHasher(),
+            transactions,
+            clock,
+            tokens: new CryptoSessionTokens(),
+            generateId: randomUUID,
+          }),
           waitlist,
           management: new MatchManagementService({
             matches: matchRepository,

@@ -1,4 +1,6 @@
 export type DomainErrorCode =
+  | "INVALID_CREDENTIALS"
+  | "EMAIL_IN_USE"
   | "NOT_FOUND"
   | "PAST_DATE"
   | "CLOSED"

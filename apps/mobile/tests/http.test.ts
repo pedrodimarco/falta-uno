@@ -46,3 +46,25 @@ test("cliente avisa sesión vencida ante 401, pero conserva sesión ante conflic
   );
   assert.deepEqual(expired, ["credential"]);
 });
+
+test("una contraseña incorrecta no revoca la sesión móvil que ya estaba guardada", async () => {
+  const expired: string[] = [];
+  const http = createHttpClient({
+    baseUrl: "http://api.test",
+    getToken: async () => "current-session",
+    onUnauthorized: async (token) => {
+      expired.push(token);
+    },
+    fetcher: async () =>
+      Response.json(
+        { error: "Credenciales incorrectas", code: "INVALID_CREDENTIALS" },
+        { status: 401 },
+      ),
+  });
+  await assert.rejects(
+    http("/mobile/session/password/login", { method: "POST" }),
+    (error) =>
+      error instanceof ApiError && error.code === "INVALID_CREDENTIALS",
+  );
+  assert.deepEqual(expired, []);
+});

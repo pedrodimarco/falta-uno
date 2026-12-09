@@ -114,7 +114,11 @@ async function renderDetail(
   const session: SessionContextValue = {
     person,
     ready: true,
+    sessionError: "",
+    retrySession: () => {},
     localMail: true,
+    passwordLoginEnabled: false,
+    authenticateWithPassword: async () => {},
     verify: async () => {
       throw new Error("No se verifica acceso en este test.");
     },

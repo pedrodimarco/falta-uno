@@ -9,6 +9,13 @@ const migrations = [
         match_id TEXT NOT NULL REFERENCES matches(id)
       );`,
   },
+  {
+    version: 2,
+    sql: `CREATE TABLE password_credentials (
+      person_id TEXT PRIMARY KEY REFERENCES people(id),
+      password_hash TEXT NOT NULL
+    );`,
+  },
 ];
 
 /** Se ejecuta después de inicializar el esquema legado; nunca borra datos. */

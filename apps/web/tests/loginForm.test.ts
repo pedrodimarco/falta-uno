@@ -41,7 +41,11 @@ beforeEach(async () => {
           value: {
             person: null,
             ready: true,
+            sessionError: "",
+            retrySession: () => {},
             localMail: true,
+            passwordLoginEnabled: false,
+            authenticateWithPassword: async () => {},
             logout: async () => {},
             verify: async () => {
               throw new Error("Unexpected verification");
@@ -119,6 +123,8 @@ test("Login conserva destino, bloquea solicitudes duplicadas y explica el correo
     requests[0].respond(
       Response.json({
         localMail: true,
+        passwordLoginEnabled: false,
+        authenticateWithPassword: async () => {},
         message: "ok",
       }),
     ),

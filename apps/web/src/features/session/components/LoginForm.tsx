@@ -1,3 +1,5 @@
+import { Loading } from "../../../shared/components/Loading";
+import { PasswordLoginForm } from "./PasswordLoginForm";
 import { useEffect, useState, type FormEvent } from "react";
 import { useSession } from "../useSession";
 import { requestLoginLink } from "../api";
@@ -6,6 +8,40 @@ import { ErrorNotice } from "../../../shared/components/ErrorNotice";
 import { getErrorMessage } from "../../../shared/utils/errors";
 
 export function LoginForm({ returnTo = "/" }: { returnTo?: string }) {
+  const { passwordLoginEnabled, ready, sessionError, retrySession } =
+    useSession();
+  const [emailLink, setEmailLink] = useState(false);
+  if (!ready) return <Loading />;
+  if (sessionError)
+    return (
+      <div className="login-form" aria-labelledby="login-form-title">
+        <h2 id="login-form-title">No pudimos cargar las opciones de ingreso</h2>
+        <ErrorNotice message={sessionError} />
+        <button type="button" className="primary" onClick={retrySession}>
+          Reintentar conexión
+        </button>
+      </div>
+    );
+  if (!passwordLoginEnabled) return <EmailLinkForm returnTo={returnTo} />;
+  return (
+    <>
+      {emailLink ? (
+        <EmailLinkForm returnTo={returnTo} />
+      ) : (
+        <PasswordLoginForm returnTo={returnTo} />
+      )}
+      <button
+        type="button"
+        className="auth-method-switch"
+        onClick={() => setEmailLink((value) => !value)}
+      >
+        {emailLink ? "Usar email y contraseña" : "Usar enlace por correo"}
+      </button>
+    </>
+  );
+}
+
+function EmailLinkForm({ returnTo }: { returnTo: string }) {
   const { person, ready } = useSession();
   const [name, setName] = useState(person?.name ?? "");
   const [email, setEmail] = useState("");
