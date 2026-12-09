@@ -50,7 +50,7 @@ La preparación paso a paso, estructura y limitaciones están en [apps/mobile/RE
 
 Desde el detalle, la cuenta organizadora puede editar deporte, título, fecha/hora, zona horaria, lugar, cupos, costo por persona y notas hasta el inicio del encuentro. La identidad del organizador no se transfiere. El borrador se conserva durante las actualizaciones automáticas; si otra pantalla guardó cambios, se exige cargar la última versión antes de volver a guardar.
 
-Se pueden agregar cuentas verificadas por su correo exacto o invitados por nombre, sin crearles una cuenta. Los invitados quedan identificados como tales y solo el organizador gestiona su participación. Personas con el mismo nombre pueden ser distintas; reintentar la misma solicitud de invitado no duplica el cupo. No hay buscador público de cuentas ni correos visibles en el detalle.
+Se pueden agregar cuentas por su correo exacto (incluidas las de prueba con contraseña) o invitados por nombre, sin crearles una cuenta. Los invitados quedan identificados como tales y solo el organizador gestiona su participación. Personas con el mismo nombre pueden ser distintas; reintentar la misma solicitud de invitado no duplica el cupo. No hay buscador público de cuentas ni correos visibles en el detalle.
 
 Los agregados confirman un cupo disponible: no saltan la lista de espera ni ocupan reservas ajenas. Si la persona ya tiene una oferta vigente, el organizador puede confirmar ese lugar. Se pueden quitar confirmados y personas en espera; las posiciones restantes mantienen su orden y una baja ofrece el cupo al siguiente. No se puede reducir la capacidad por debajo de confirmados más reservas vigentes.
 
@@ -58,9 +58,21 @@ La baja propia se permite hasta una hora antes, incluyendo el instante del lími
 
 La cancelación del encuentro hasta dos horas antes está acordada, pero todavía no está implementada. La raíz `/` muestra la landing promocional; “Mis partidos” está en `/partidos` y se abre después de ingresar. La web comunica «En desarrollo» y conserva el acceso de prueba por URL directa en `/ingresar`; la restricción a correos habilitados sigue pendiente en el backend (ver [entrada y navegación web](apps/web/README.md#entrada-y-navegación)). El listado público de próximos encuentros es una siguiente entrega.
 
-## Acceso por correo (modo local)
+## Acceso local con email y contraseña
 
-No se utiliza contraseña. Ingresá tu nombre y correo para pedir un enlace. En el modo local elegido, la aplicación **no envía mensajes a tu casilla**: guarda un correo de prueba en `.data/mail/`.
+Para probar con varias personas, ejecutá `npm run dev` y abrí `http://127.0.0.1:5173/ingresar`. Elegí **Crear una cuenta de prueba**, ingresá nombre, un email con formato válido (por ejemplo `jugador1@example.test`) y una contraseña de 8 a 128 caracteres. La cuenta queda activa inmediatamente: **no se envía ni se verifica ningún correo**.
+
+Usá otro email para cada jugador. Después de registrarte, el formulario vuelve al destino solicitado o a `/partidos`. Para volver a entrar, usá el mismo email y contraseña. Podés mantener al organizador en un navegador y a otro jugador en una ventana privada o un segundo navegador; las pestañas del mismo perfil comparten sesión. Las mismas credenciales funcionan en React Native y la cuenta conserva sus partidos al reiniciar la API.
+
+El acceso está habilitado cuando `NODE_ENV` está ausente o es `development`. `LOCAL_PASSWORD_AUTH=false` lo deshabilita; reiniciá la API después de cambiar la configuración. Fuera de desarrollo las rutas no se habilitan, y pedir `LOCAL_PASSWORD_AUTH=true` hace fallar el arranque. `createApplication` exige habilitarlo explícitamente y también rechaza esta opción en producción. Deshabilitar el método no cierra sesiones ya emitidas: se revocan con “Cerrar sesión” o vencen a los treinta días. Las cuentas sin verificación y sus datos son para pruebas locales, no para trasladarlas a producción.
+
+Cada contraseña se guarda con scrypt y salt aleatorio; nunca en texto plano. El cliente conserva únicamente la credencial de sesión existente (cookie HttpOnly en web, SecureStore en Android/iOS). Registro e ingreso comparten un límite de diez intentos por correo y cien por IP cada quince minutos, persistido entre reinicios. Los intentos por contraseña se cuentan separados de los del enlace. Se admiten dos cálculos de contraseña simultáneos por proceso; si se supera ese límite se pide reintentar.
+
+Registrar un correo existente no asigna ni cambia su contraseña. Una cuenta creada anteriormente solo por enlace sigue entrando por enlace; para probar contraseñas creá una cuenta con otro email. No se implementan recuperación ni cambio de contraseña en este acceso de desarrollo. El botón **Usar enlace por correo** conserva el flujo anterior como alternativa.
+
+## Acceso por correo (alternativa)
+
+Este método alternativo no utiliza contraseña. Ingresá tu nombre y correo para pedir un enlace. En el modo local elegido, la aplicación **no envía mensajes a tu casilla**: guarda un correo de prueba en `.data/mail/`.
 
 1. Ejecutá `npm run dev` y abrí `http://127.0.0.1:5173`.
 2. Abrí `/ingresar` manualmente y pedí un enlace con tu nombre y correo. La landing pública no enlaza al acceso de prueba.
@@ -186,12 +198,16 @@ Referencia: [guía oficial de CI para Node.js en GitHub Actions](https://docs.gi
 
 ## API inicial
 
+El GET de sesión incorpora `passwordLoginEnabled` para que cada cliente muestre los métodos disponibles. Los endpoints equivalentes `/api/mobile/session/password/register` y `/api/mobile/session/password/login` devuelven además el token Bearer. Las respuestas web nunca incluyen ese token. Las rutas de contraseña deshabilitadas devuelven 404; credenciales incorrectas, `401 INVALID_CREDENTIALS`; registro de correo existente, `409 EMAIL_IN_USE`; límite de intentos, `429 AUTH_RATE_LIMIT`.
+
 Todas las respuestas son JSON. Los errores tienen `error` y `code`; la validación agrega `fields`.
 
 | Método | Ruta                                       | Uso                                                                                    |
 | ------ | ------------------------------------------ | -------------------------------------------------------------------------------------- |
 | GET    | `/api/health`                              | Estado del proceso                                                                     |
 | GET    | `/api/session`                             | Identidad actual o null                                                                |
+| POST   | `/api/session/password/register`           | Registro local con `{name,email,password,returnTo?}`; devuelve la sesión web           |
+| POST   | `/api/session/password/login`              | Ingreso local con `{email,password,returnTo?}`; devuelve la sesión web                 |
 | POST   | `/api/session/request-link`                | Pedir correo con `{ "name": "Pedro", "email": "pedro@example.test", "returnTo": "/" }` |
 | POST   | `/api/session/verify`                      | Consumir `{ "token": "..." }` junto con la cookie temporal                             |
 | DELETE | `/api/session`                             | Revocar y cerrar la sesión actual                                                      |
@@ -203,7 +219,7 @@ Todas las respuestas son JSON. Los errores tienen `error` y `code`; la validaci�
 | DELETE | `/api/matches/:id/players/:personId`       | Quitar confirmado o persona en espera; requiere organizador                            |
 | PUT    | `/api/matches/:id/participation`           | Confirmar la participación propia                                                      |
 | DELETE | `/api/matches/:id/participation`           | Cancelar la participación propia                                                       |
-| PUT    | `/api/matches/:id/waitlist`                | Anotarse en la espera; requiere identidad verificada                                   |
+| PUT    | `/api/matches/:id/waitlist`                | Anotarse en la espera; requiere sesión con correo                                      |
 | DELETE | `/api/matches/:id/waitlist`                | Salir de la espera o liberar la oferta propia                                          |
 | POST   | `/api/matches/:id/offers/:offerId/accept`  | Aceptar una oferta propia vigente                                                      |
 | POST   | `/api/matches/:id/offers/:offerId/decline` | Rechazar una oferta propia                                                             |

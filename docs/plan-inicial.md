@@ -117,3 +117,7 @@ Demostrar un recorrido completo con decisiones explicadas: API documentada, perm
 - **Costos:** importe por persona implementado. Total de cancha y desglose de comisión, luz y extras quedan pendientes, al igual que pagos.
 - **Validación del producto:** observar creación de partidos, exposición y altas de confirmados/espera. Aún no se instrumentan eventos o métricas para medirlo ni se ha validado con usuarios reales.
 - **Pendientes de decisión:** vinculación futura de invitados con cuentas y comunicaciones al editar o quitar personas. Actualmente los cambios se consultan en el detalle; no generan avisos automáticos.
+
+## Acceso para pruebas locales
+
+Se agregó registro e ingreso por email y contraseña sin verificación de correo para facilitar pruebas con varios jugadores ficticios. Comparte identidades, sesiones y permisos existentes entre web y móvil; el enlace sigue disponible como alternativa. Se habilita únicamente en desarrollo y puede desactivarse con `LOCAL_PASSWORD_AUTH=false`. Las contraseñas se guardan con hash y salt. El registro no reclama cuentas anteriores ni cambia contraseñas; recuperación y cambio quedan fuera de este acceso de prueba. Google y la migración a PostgreSQL siguen pendientes.
