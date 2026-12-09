@@ -42,7 +42,7 @@ export function VerifyLoginPage() {
     }
   }
   return (
-    <section className="form-page auth-confirm">
+    <section className="auth-panel auth-confirm">
       <p className="eyebrow">ACCESO SIN CONTRASEÑA</p>
       <h1>
         {valid ? "Confirmá tu acceso." : "Necesitás un enlace de acceso."}

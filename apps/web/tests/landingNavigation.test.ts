@@ -126,7 +126,11 @@ for (const authenticated of [false, true]) {
 
 test("Login sigue accesible directamente y comunica que es para pruebas sin ofrecer navegación a partidos", async () => {
   await render("/ingresar?volver=%2Fpartidos%2Fnuevo");
-  assert.equal(document.querySelector("h1")!.textContent, "Acceso de prueba.");
+  assert.match(document.querySelector("h1")!.textContent!, /Tu gente\./);
+  assert.equal(
+    document.getElementById("trial-access-title")!.textContent,
+    "Acceso de prueba.",
+  );
   assert.ok(document.querySelector('.login-form input[type="email"]'));
   assert.ok(link("Volver al inicio"));
   assert.equal(document.querySelector('a[href^="/partidos"]'), null);

@@ -25,6 +25,7 @@ export function LoginForm({ returnTo = "/" }: { returnTo?: string }) {
   }, [retryAt]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending || !ready || seconds > 0) return;
     setPending(true);
     setError("");
     try {
@@ -40,33 +41,58 @@ export function LoginForm({ returnTo = "/" }: { returnTo?: string }) {
     }
   }
   return (
-    <form onSubmit={submit} className="login-form">
-      <h2>{sent ? "Revisá tu correo" : "Entrá para organizar y jugar"}</h2>
+    <form
+      onSubmit={submit}
+      className="login-form"
+      aria-labelledby="login-form-title"
+    >
+      <div className="auth-form-heading">
+        <span className="auth-section-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="5" width="18" height="14" rx="3" />
+            <path d="m3 7 9 6 9-6" />
+          </svg>
+        </span>
+        <h2 id="login-form-title">
+          {sent ? "Revisá tu correo" : "Entrá con tu correo"}
+        </h2>
+        <p className="muted">
+          Te mandamos un enlace de acceso de un solo uso. No necesitás
+          contraseña.
+        </p>
+      </div>
       {person && !person.email && (
         <p className="auth-notice">
           Vinculá esta sesión a tu correo para conservar tus partidos y acceder
           desde otros dispositivos.
         </p>
       )}
-      <p className="muted">
-        Te mandamos un enlace de acceso. No necesitás contraseña.
-      </p>
-      <NameField name={name} onNameChange={setName} />
-      <label>
-        Tu correo
-        <input
-          type="email"
-          autoComplete="email"
-          required
-          maxLength={254}
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            setSent(false);
-          }}
-          placeholder="vos@ejemplo.com"
-        />
-      </label>
+      <fieldset className="auth-fields" disabled={pending}>
+        <NameField name={name} onNameChange={setName} />
+        <label>
+          Tu correo
+          <input
+            type="email"
+            name="email"
+            autoComplete="email"
+            required
+            maxLength={254}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setSent(false);
+            }}
+            placeholder="vos@ejemplo.com"
+          />
+        </label>
+      </fieldset>
       {sent && (
         <div className="auth-notice" role="status">
           <p>
@@ -94,10 +120,23 @@ export function LoginForm({ returnTo = "/" }: { returnTo?: string }) {
             : sent
               ? "Pedir otro enlace"
               : "Recibir enlace de acceso"}
+        {!pending && seconds === 0 && (
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14m-5-5 5 5-5 5" />
+          </svg>
+        )}
       </button>
       <p className="help">
-        Tu nombre se utiliza al crear la cuenta. Una cuenta existente conserva
-        su nombre.
+        Tu correo no se muestra en las listas públicas de participantes. Si ya
+        tenés cuenta, conservás tu nombre.
       </p>
     </form>
   );
