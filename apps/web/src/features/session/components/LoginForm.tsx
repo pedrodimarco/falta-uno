@@ -8,9 +8,20 @@ import { ErrorNotice } from "../../../shared/components/ErrorNotice";
 import { getErrorMessage } from "../../../shared/utils/errors";
 
 export function LoginForm({ returnTo = "/" }: { returnTo?: string }) {
-  const { passwordLoginEnabled, ready } = useSession();
+  const { passwordLoginEnabled, ready, sessionError, retrySession } =
+    useSession();
   const [emailLink, setEmailLink] = useState(false);
   if (!ready) return <Loading />;
+  if (sessionError)
+    return (
+      <div className="login-form" aria-labelledby="login-form-title">
+        <h2 id="login-form-title">No pudimos cargar las opciones de ingreso</h2>
+        <ErrorNotice message={sessionError} />
+        <button type="button" className="primary" onClick={retrySession}>
+          Reintentar conexión
+        </button>
+      </div>
+    );
   if (!passwordLoginEnabled) return <EmailLinkForm returnTo={returnTo} />;
   return (
     <>

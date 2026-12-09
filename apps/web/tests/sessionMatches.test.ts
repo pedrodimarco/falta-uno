@@ -114,6 +114,8 @@ async function renderDetail(
   const session: SessionContextValue = {
     person,
     ready: true,
+    sessionError: "",
+    retrySession: () => {},
     localMail: true,
     passwordLoginEnabled: false,
     authenticateWithPassword: async () => {},

@@ -41,6 +41,8 @@ beforeEach(async () => {
           value: {
             person: null,
             ready: true,
+            sessionError: "",
+            retrySession: () => {},
             localMail: true,
             passwordLoginEnabled: false,
             authenticateWithPassword: async () => {},

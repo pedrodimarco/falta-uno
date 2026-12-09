@@ -17,11 +17,14 @@ import {
   verifyLoginLink,
   endSession,
 } from "./api";
+import { getErrorMessage } from "../../shared/utils/errors";
 import { SessionContext } from "./SessionContext";
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [person, setPerson] = useState<SessionPerson | null>(null);
   const [ready, setReady] = useState(false);
+  const [sessionError, setSessionError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
   const [localMail, setLocalMail] = useState(false);
   const [passwordLoginEnabled, setPasswordLoginEnabled] = useState(false);
 
@@ -35,11 +38,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           setPasswordLoginEnabled(data.passwordLoginEnabled ?? false);
         }
       })
-      .catch(() => {})
+      .catch((error) => {
+        if (!controller.signal.aborted) setSessionError(getErrorMessage(error));
+      })
       .finally(() => {
         if (!controller.signal.aborted) setReady(true);
       });
     return () => controller.abort();
+  }, [retryKey]);
+
+  const retrySession = useCallback(() => {
+    setReady(false);
+    setSessionError("");
+    setRetryKey((value) => value + 1);
   }, []);
 
   const verify = useCallback(async (token: string) => {
@@ -67,6 +78,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       person,
       ready,
+      sessionError,
+      retrySession,
       localMail,
       passwordLoginEnabled,
       authenticateWithPassword,
@@ -76,6 +89,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [
       person,
       ready,
+      sessionError,
+      retrySession,
       localMail,
       passwordLoginEnabled,
       authenticateWithPassword,

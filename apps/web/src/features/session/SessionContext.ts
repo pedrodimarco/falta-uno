@@ -13,6 +13,8 @@ export interface SessionContextValue {
     input: PasswordLoginInput | PasswordRegisterInput,
   ) => Promise<void>;
   ready: boolean;
+  sessionError: string;
+  retrySession: () => void;
   localMail: boolean;
   verify: (token: string) => Promise<VerifyLoginResponse>;
   logout: () => Promise<void>;
