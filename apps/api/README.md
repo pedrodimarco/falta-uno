@@ -173,3 +173,15 @@ Preparación del teléfono y estructura de la app en [../mobile/README.md](../mo
 La gestión del plantel no reordena la espera. Las altas manuales respetan reservas ajenas y pueden confirmar una oferta de la propia persona. Las bajas resuelven su entrada activa y reasignan cupos por secuencia. Los invitados tienen una identidad estable asociada a ese partido, sin correo ni sesión. El organizador puede gestionar hasta el inicio; la baja propia cierra una hora antes.
 
 El arranque inicializa el esquema histórico y ejecuta `database/migrations.ts`; `schema_migrations` registra cada versión. No modificar migraciones ya aplicadas: agregar una nueva. La primera incorpora `matches.version` y `guest_players`, sin borrar datos. Las pruebas cubren actualización desde esquema anterior, idempotencia y rollback ante fallos.
+
+## Contraseñas para desarrollo local
+
+`PasswordAuthService` implementa registro e ingreso sin verificar el correo cuando `localPasswordAuth` está habilitado. `loadConfig` lo habilita por defecto únicamente con `NODE_ENV` ausente o `development`, y permite desactivarlo con `LOCAL_PASSWORD_AUTH=false`. El bootstrap recibe la opción explícita y rechaza activarla con cookies de producción o `NODE_ENV=production`. Las rutas web/móviles de contraseña no se registran cuando está deshabilitado; el GET de sesión devuelve `passwordLoginEnabled`.
+
+El controller valida los esquemas compartidos, el servicio depende de `PasswordRepository` y `PasswordHasher`, y `SqlitePasswordRepository`/`ScryptPasswordHasher` implementan esos puertos. La migración 2 agrega `password_credentials` y conserva las identidades y sesiones previas. El registro crea persona, email, hash y sesión dentro de una sola transacción, con nueva comprobación del email después del hash para resolver registros concurrentes.
+
+El hash scrypt asíncrono (`N=131072`, `r=8`, `p=1`, salt de 16 bytes y clave de 64 bytes) se calcula **fuera** de la transacción. La comparación usa `timingSafeEqual` y los correos sin contraseña también pasan por un cálculo de prueba. El servicio admite dos cálculos simultáneos y limita intentos persistidos mediante `auth_requests`, con claves separadas del flujo por enlace. `issueSession` comparte la emisión y rotación de credenciales con `SessionService`, dentro de la transacción de cada método.
+
+Una cuenta existente no puede reclamarse ni recibir una contraseña desde el registro; se devuelve conflicto y se conserva su método de acceso. No hay recuperación ni cambio de contraseña. Las pruebas cubren registro sin correo, normalización, duplicados concurrentes, credenciales inválidas, revocación, vencimiento, cookies/Bearer, privacidad, rollback, hashes con salt, reinicio y deshabilitación. Comandos, endpoints y uso con varios usuarios en el [README raíz](../../README.md#acceso-local-con-email-y-contraseña).
+
+Referencias: [almacenamiento de contraseñas de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) y [scrypt en Node.js](https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptoscryptpassword-salt-keylen-options-callback).

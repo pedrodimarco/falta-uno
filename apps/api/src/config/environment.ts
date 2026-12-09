@@ -22,6 +22,15 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env) {
     throw new Error("PORT debe ser un entero entre 1 y 65535.");
   }
   const production = environment.NODE_ENV === "production";
+  const development =
+    !environment.NODE_ENV || environment.NODE_ENV === "development";
+  if (
+    environment.LOCAL_PASSWORD_AUTH &&
+    !["true", "false"].includes(environment.LOCAL_PASSWORD_AUTH)
+  )
+    throw new Error("LOCAL_PASSWORD_AUTH debe ser true o false.");
+  if (!development && environment.LOCAL_PASSWORD_AUTH === "true")
+    throw new Error("LOCAL_PASSWORD_AUTH solo se permite en desarrollo.");
 
   return {
     publicUrl: environment.APP_URL || "http://127.0.0.1:5173",
@@ -34,6 +43,8 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env) {
       path.join(projectRoot, ".data/busco-player.sqlite"),
     webDirectory: path.join(projectRoot, "apps/web/dist"),
     secureCookies: production,
+    localPasswordAuth:
+      development && environment.LOCAL_PASSWORD_AUTH !== "false",
     allowedOrigins: production ? [] : developmentOrigins,
   };
 }

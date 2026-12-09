@@ -1,3 +1,4 @@
+import type { PasswordAuthUseCases } from "./services/interfaces/PasswordAuthUseCases.ts";
 import type { MatchManagementUseCases } from "./services/interfaces/MatchManagementUseCases.ts";
 import type { WaitlistUseCases } from "./services/interfaces/WaitlistUseCases.ts";
 import express from "express";
@@ -14,6 +15,7 @@ import { errorHandler } from "./middlewares/errorHandler.ts";
 interface AppDependencies {
   matches: MatchUseCases;
   sessions: SessionUseCases;
+  passwords: PasswordAuthUseCases;
   waitlist: WaitlistUseCases;
   management: MatchManagementUseCases;
 }
@@ -39,10 +41,17 @@ export function createApp(
   );
   app.get("/api/health", (_request, response) => response.json({ ok: true }));
   app.use("/api", resolveSession(services.sessions));
-  app.use("/api/mobile/session", createMobileSessionRoutes(services.sessions));
+  app.use(
+    "/api/mobile/session",
+    createMobileSessionRoutes(services.sessions, services.passwords),
+  );
   app.use(
     "/api/session",
-    createSessionRoutes(services.sessions, options.secureCookies ?? false),
+    createSessionRoutes(
+      services.sessions,
+      options.secureCookies ?? false,
+      services.passwords,
+    ),
   );
   app.use(
     "/api/matches",

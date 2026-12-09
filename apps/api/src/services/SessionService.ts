@@ -1,3 +1,4 @@
+import { issueSession } from "./issueSession.ts";
 import type { SessionRepository } from "../repositories/interfaces/SessionRepository.ts";
 import type { LoginLinkRepository } from "../repositories/interfaces/LoginLinkRepository.ts";
 import type {
@@ -10,7 +11,6 @@ import type { MagicLinkMailer } from "./interfaces/MagicLinkMailer.ts";
 import { DomainError } from "../errors/DomainError.ts";
 import { safeReturnPath } from "../rules/authRules.ts";
 import {
-  SESSION_TTL_MS,
   LOGIN_LINK_TTL_MS,
   type SessionUseCases,
   type RequestLoginCommand,
@@ -138,20 +138,15 @@ export class SessionService implements SessionUseCases {
           sessions.mergeLegacyPerson(previous.id, person.id);
         sessions.revokePersonSessions(previous.id);
       }
-      // Rotar la sesión impide reutilizar la credencial anterior del navegador.
-      if (existingToken && tokens.isValid(existingToken))
-        sessions.revokeSession(tokens.hash(existingToken));
-      const sessionToken = tokens.issue();
-      sessions.insertSession({
-        tokenHash: tokens.hash(sessionToken),
-        personId: person.id,
-        expiresAt: now + SESSION_TTL_MS,
-      });
-      return {
-        person: { ...person, email: link.email },
-        token: sessionToken,
-        returnTo: link.returnTo,
-      };
+      return issueSession(
+        sessions,
+        tokens,
+        now,
+        person,
+        link.email,
+        link.returnTo,
+        existingToken,
+      );
     });
   }
 

@@ -5,6 +5,21 @@ export const requestLoginInput = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
   returnTo: z.string().max(200).default("/"),
 });
+export const passwordLoginInput = z
+  .object({
+    email: requestLoginInput.shape.email,
+    password: z
+      .string()
+      .min(8, "La contraseña debe tener al menos 8 caracteres.")
+      .max(128),
+    returnTo: requestLoginInput.shape.returnTo,
+  })
+  .strict();
+export const passwordRegisterInput = passwordLoginInput.extend({
+  name: requestLoginInput.shape.name,
+});
+export type PasswordLoginInput = z.infer<typeof passwordLoginInput>;
+export type PasswordRegisterInput = z.infer<typeof passwordRegisterInput>;
 export const verifyLoginInput = z.object({
   token: z.string().regex(/^[a-f0-9]{64}$/),
 });
@@ -22,6 +37,7 @@ export interface SessionPerson extends Person {
   email: string | null;
 }
 export interface SessionResponse {
+  passwordLoginEnabled?: boolean;
   person: SessionPerson | null;
   localMail: boolean;
 }

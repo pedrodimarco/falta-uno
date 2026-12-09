@@ -7,7 +7,10 @@ import type {
 } from "../../src/services/interfaces/MagicLinkMailer.ts";
 import { createApplication } from "../../src/bootstrap.ts";
 
-export async function createTestApplication(filename = ":memory:") {
+export async function createTestApplication(
+  filename = ":memory:",
+  localPasswordAuth = false,
+) {
   let now = Date.now();
   let people = 0;
   const messages: LoginEmail[] = [];
@@ -21,6 +24,7 @@ export async function createTestApplication(filename = ":memory:") {
   };
   const application = createApplication({
     databasePath: filename,
+    localPasswordAuth,
     mailer,
     offerMailer: {
       deliveryMode: "local",
