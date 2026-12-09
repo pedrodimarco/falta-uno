@@ -11,6 +11,7 @@ src/
     App.tsx                       Configura router y proveedor de sesión
     AppRoutes.tsx                 Declara las rutas
     AppLayout.tsx                 Encabezado, navegación, pie y Outlet
+    AuthLayout.tsx                Marca y marco visual del acceso por correo
     RequireSession.tsx            Acceso a funcionalidades con sesión verificada
   pages/
     LandingPage.tsx               Landing promocional pública
@@ -56,6 +57,8 @@ src/
   styles/
     global.css                    Estilos y reglas adaptables a celular
     landing.css                   Estilos aislados de la landing promocional
+    product-tokens.css            Valores, roles y tokens de componentes del producto
+    auth.css                      Login y confirmación del enlace, con estilos aislados
 ```
 
 ## Entrada y navegación
@@ -82,6 +85,12 @@ Para cerrar el acceso público falta:
 - Responder con un rechazo de acceso controlado y un mensaje comprensible para la interfaz. Probar acceso autorizado, denegado, enlaces ya emitidos, sesiones anteriores y clientes que llaman a la API directamente.
 
 El formulario de Login ya muestra los errores que devuelva la API. No se agregó ninguna lista de correos ni autorización simulada en el cliente.
+
+### Guía visual y pantallas de acceso
+
+La [guía visual](../../docs/guia-visual.md) toma el Login de OpenDesign como referencia común para web y mobile. `/ingresar` presenta un panel de marca y la tarjeta de acceso por correo; en anchos menores a 900 px se apilan. `/acceso` utiliza el mismo marco y conserva la confirmación explícita del enlace. `AuthLayout` aplica `.product-theme` para activar los tokens de `product-tokens.css`; `auth.css` limita las reglas a estas pantallas. El resto de la aplicación y la landing mantienen sus estilos actuales.
+
+El formulario conserva la validación nativa, los errores de API, el aviso de correo local y la espera de 60 segundos para pedir otro enlace. Durante la solicitud se bloquean los campos y el envío duplicado; el error conserva los valores para reintentar. El aviso de acceso de prueba sigue visible y no reemplaza el control de permisos del servidor.
 
 ## Por dónde empezar a leer
 

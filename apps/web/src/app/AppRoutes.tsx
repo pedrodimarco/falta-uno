@@ -7,15 +7,18 @@ import { NotFoundPage } from "../pages/NotFoundPage";
 import { LoginPage } from "../pages/LoginPage";
 import { VerifyLoginPage } from "../pages/VerifyLoginPage";
 import { AppLayout } from "./AppLayout";
+import { AuthLayout } from "./AuthLayout";
 import { RequireSession } from "./RequireSession";
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route element={<AppLayout showNavigation={false} />}>
+      <Route element={<AuthLayout />}>
         <Route path="ingresar" element={<LoginPage />} />
         <Route path="acceso" element={<VerifyLoginPage />} />
+      </Route>
+      <Route element={<AppLayout showNavigation={false} />}>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route element={<RequireSession />}>

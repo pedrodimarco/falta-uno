@@ -9,6 +9,7 @@ export function NameField({
     <label>
       Tu nombre
       <input
+        name="name"
         autoComplete="nickname"
         value={name}
         onChange={(e) => onNameChange(e.target.value)}
