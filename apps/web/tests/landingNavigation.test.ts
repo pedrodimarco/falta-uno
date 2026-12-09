@@ -25,6 +25,8 @@ beforeEach(() => {
     person: null,
     ready: true,
     localMail: true,
+    passwordLoginEnabled: false,
+    authenticateWithPassword: async () => {},
     logout: async () => {},
     verify: async () => {
       throw new Error("Unexpected verification");

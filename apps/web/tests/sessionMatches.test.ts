@@ -115,6 +115,8 @@ async function renderDetail(
     person,
     ready: true,
     localMail: true,
+    passwordLoginEnabled: false,
+    authenticateWithPassword: async () => {},
     verify: async () => {
       throw new Error("No se verifica acceso en este test.");
     },

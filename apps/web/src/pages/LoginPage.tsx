@@ -4,7 +4,7 @@ import { useSession } from "../features/session/useSession";
 import { Loading } from "../shared/components/Loading";
 export function LoginPage() {
   const [params] = useSearchParams();
-  const { person, ready } = useSession();
+  const { person, ready, passwordLoginEnabled } = useSession();
   const requested = params.get("volver") ?? "/";
   const returnTo = /^(\/|\/partidos\/(nuevo|[a-f0-9-]{36}))$/.test(requested)
     ? requested
@@ -23,8 +23,10 @@ export function LoginPage() {
             Tu lugar.
           </h1>
           <p>
-            Organizá el encuentro o confirmá que vas. Sin contraseñas que
-            recordar.
+            Organizá el encuentro o confirmá que vas.
+            {passwordLoginEnabled
+              ? " Entrá con tu cuenta de prueba."
+              : " Sin contraseñas que recordar."}
           </p>
           <div className="auth-court" aria-hidden="true">
             <div>

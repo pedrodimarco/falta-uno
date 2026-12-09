@@ -1,4 +1,6 @@
 import type {
+  PasswordLoginInput,
+  PasswordRegisterInput,
   SessionResponse,
   VerifyLoginResponse,
 } from "@falta-uno/contracts";
@@ -25,3 +27,14 @@ export const verifyLoginLink = (token: string) =>
   });
 
 export const endSession = () => http<void>("/session", { method: "DELETE" });
+
+export const passwordLogin = (input: PasswordLoginInput) =>
+  http<VerifyLoginResponse>("/session/password/login", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+export const passwordRegister = (input: PasswordRegisterInput) =>
+  http<VerifyLoginResponse>("/session/password/register", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
