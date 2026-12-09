@@ -1,7 +1,15 @@
 import { createContext, useContext } from "react";
-import type { SessionPerson } from "@falta-uno/contracts";
+import type {
+  PasswordLoginInput,
+  PasswordRegisterInput,
+  SessionPerson,
+} from "@falta-uno/contracts";
 interface SessionContextValue {
   person: SessionPerson | null;
+  passwordLoginEnabled: boolean;
+  authenticateWithPassword: (
+    input: PasswordLoginInput | PasswordRegisterInput,
+  ) => Promise<void>;
   loading: boolean;
   error: string;
   refresh: () => Promise<void>;

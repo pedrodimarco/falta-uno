@@ -4,7 +4,8 @@ Primera aplicación móvil con **Expo SDK 57, React Native 0.86, React 19.2 y Ty
 
 ## Qué está conectado
 
-- Solicitud y confirmación del acceso por correo, sin contraseña.
+- Registro e ingreso local por email y contraseña, sin verificar correos.
+- Solicitud y confirmación del acceso por enlace de correo como alternativa.
 - Sesión persistida con SecureStore en Android/iOS y revocación al cerrar sesión.
 - Mis partidos: organizados, confirmados y en lista de espera.
 - Creación de partidos con deporte, fecha/hora, lugar, cupos, costo y notas.
@@ -52,7 +53,15 @@ Escaneá el QR con Expo Go en Android o la cámara en iOS. Para comprobar conect
 
 Si ya tenés otra API escuchando en 3001 solo en localhost, detenela desde su terminal y reiniciala con `HOST=0.0.0.0`. No ejecutes dos procesos con la misma base de datos y puerto.
 
-### Acceso local
+### Acceso local con contraseña
+
+La pantalla de ingreso ofrece email y contraseña cuando la API informa `passwordLoginEnabled`. Elegí “Crear una cuenta de prueba” y usá un email con formato válido (por ejemplo `jugador2@example.test`) y una contraseña de 8 a 128 caracteres. No se solicita ni verifica ningún correo. Las credenciales sirven también en web y la identidad se conserva al reiniciar el servidor. La contraseña no se guarda: SecureStore conserva únicamente el token de sesión. En React Native Web se mantiene el adaptador de credenciales en memoria existente.
+
+`PasswordLoginForm` usa controles nativos y la validación compartida; `SessionProvider.authenticateWithPassword` guarda el Bearer y limpia cualquier solicitud de enlace pendiente antes de publicar la nueva identidad. Una contraseña incorrecta no elimina una sesión guardada. No requiere módulos nativos nuevos ni cambiar Expo Go.
+
+La API debe ejecutarse en desarrollo; `LOCAL_PASSWORD_AUTH=false` deshabilita este acceso. Para comprobar los controles en un teléfono usá la configuración de red anterior. “Usar enlace por correo” conserva el flujo que se detalla a continuación.
+
+### Acceso local por enlace (alternativa)
 
 1. Pedí el enlace con tu nombre y correo **desde la app**.
 2. En la computadora ejecutá `npm run mail:latest` y copiá el enlace del correo correspondiente a tu dirección.
